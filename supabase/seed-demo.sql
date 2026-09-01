@@ -1,0 +1,6 @@
+-- OPTIONAL LOCAL/DEMO DATA ONLY. Do not run this in production.
+-- Replace seller_id with an existing profile UUID if you want to test the marketplace UI.
+-- Photos are optional; the UI falls back to its placeholder image.
+-- Example:
+-- insert into public.listings (seller_id,status,year,trim,engine,drivetrain,transmission,mileage,exterior_color,interior_color,asking_price,city,state,title_status,description,is_featured,published_at)
+-- values ('YOUR_PROFILE_UUID','active',2005,'Limited','6.0L Power Stroke Diesel','4WD','Automatic',142000,'Black','Tan Leather',29500,'Grand Prairie','TX','Clean','Demo listing — replace with real seller-provided details before launch.',true,now());

@@ -1,0 +1,4 @@
+'use client';
+import {useState} from 'react';
+import {createBrowserClient} from '@supabase/ssr';
+export default function FavoriteButton({listingId}:{listingId:string}){const [saved,setSaved]=useState(false); const [busy,setBusy]=useState(false); async function toggle(){setBusy(true); const supabase=createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!); const {data:{user}}=await supabase.auth.getUser(); if(!user){window.location.href='/login?next=/listing/'+listingId;return;} if(saved){await supabase.from('favorites').delete().eq('listing_id',listingId).eq('user_id',user.id);setSaved(false)}else{await supabase.from('favorites').insert({listing_id:listingId,user_id:user.id});setSaved(true)}setBusy(false)} return <button className="btn" onClick={toggle} disabled={busy}>{saved?'♥ SAVED':'♡ SAVE LISTING'}</button>}

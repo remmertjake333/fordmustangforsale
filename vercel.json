@@ -1,0 +1,10 @@
+{
+  "framework": "nextjs",
+  "cleanUrls": true,
+  "crons": [
+    {
+      "path": "/api/cron/expire-listings",
+      "schedule": "0 * * * *"
+    }
+  ]
+}
