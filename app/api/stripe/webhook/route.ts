@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { createClient } from '@supabase/supabase-js';
 
+import Stripe from 'stripe';
+
 import crypto from 'node:crypto';
 
 function verifyStripeSignature(payload: string, signature: string, secret: string) {
@@ -19,7 +21,7 @@ export async function POST(request: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!secret || !url || !serviceKey) return NextResponse.json({ error: 'Webhook is not configured' }, { status: 503 });
+  if (!secret || !url || !serviceKey || !process.env.STRIPE_SECRET_KEY) return NextResponse.json({ error: 'Webhook is not configured' }, { status: 503 });
   const raw = await request.text();
   const signature = request.headers.get('stripe-signature');
   if (!signature || !verifyStripeSignature(raw, signature, secret)) return NextResponse.json({ error: 'Invalid Stripe signature' }, { status: 400 });
@@ -27,6 +29,7 @@ export async function POST(request: Request) {
   try { event = JSON.parse(raw); } catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }); }
 
   const admin = createClient(url, serviceKey);
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
   const { error: eventError } = await admin.from('stripe_events').insert({ id: event.id, event_type: event.type });
   if (eventError) {
     if (eventError.code === '23505') return NextResponse.json({ received: true, duplicate: true });
@@ -35,6 +38,11 @@ export async function POST(request: Request) {
 
 if (event.type === 'checkout.session.completed') {
   const session = event.data.object;
+const stripeSubscription = session.subscription
+  ? await stripe.subscriptions.retrieve(session.subscription)
+  : null;
+
+const subscriptionData = stripeSubscription as any;
   const listingId = session.metadata?.listing_id;
   const sellerId = session.metadata?.seller_id;
 
@@ -74,7 +82,11 @@ if (event.type === 'checkout.session.completed') {
           listing_id: listingId,
           stripe_customer_id: session.customer,
           stripe_subscription_id: session.subscription,
-          status: 'active',
+         status: stripeSubscription?.status ?? 'active',
+current_period_end: subscriptionData?.current_period_end
+  ? new Date(subscriptionData.current_period_end * 1000).toISOString()
+  : null,
+cancel_at_period_end: stripeSubscription?.cancel_at_period_end ?? false,
 price_cents: 2900,
         },
         { onConflict: 'stripe_subscription_id' }
