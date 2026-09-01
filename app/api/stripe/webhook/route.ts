@@ -38,11 +38,12 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 if (event.type === 'checkout.session.completed') {
   const session = event.data.object;
-const stripeSubscription = session.subscription
+const stripeSubscriptionResponse = session.subscription
   ? await stripe.subscriptions.retrieve(session.subscription)
   : null;
 
-const subscriptionData = stripeSubscription as any;
+const stripeSubscription = stripeSubscriptionResponse as any;
+const subscriptionData = stripeSubscription;
   const listingId = session.metadata?.listing_id;
   const sellerId = session.metadata?.seller_id;
 
