@@ -84,8 +84,8 @@ const subscriptionData = stripeSubscription;
           stripe_customer_id: session.customer,
           stripe_subscription_id: session.subscription,
          status: stripeSubscription?.status ?? 'active',
-current_period_end: subscriptionData?.current_period_end
-  ? new Date(subscriptionData.current_period_end * 1000).toISOString()
+current_period_end: subscriptionData?.items?.data?.[0]?.current_period_end
+  ? new Date(subscriptionData.items.data[0].current_period_end * 1000).toISOString()
   : null,
 cancel_at_period_end: stripeSubscription?.cancel_at_period_end ?? false,
 price_cents: 2900,
