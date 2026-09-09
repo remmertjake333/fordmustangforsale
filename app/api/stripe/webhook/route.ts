@@ -152,9 +152,11 @@ if (event.type === 'customer.subscription.updated' || event.type === 'customer.s
       !!subscription.cancel_at_period_end ||
       !!subscription.cancel_at;
 
+    const itemPeriodEnd = subscription.items?.data?.[0]?.current_period_end;
+
     const periodEnd =
-      subscription.current_period_end
-        ? new Date(subscription.current_period_end * 1000).toISOString()
+      itemPeriodEnd
+        ? new Date(itemPeriodEnd * 1000).toISOString()
         : subscription.cancel_at
           ? new Date(subscription.cancel_at * 1000).toISOString()
           : null;
