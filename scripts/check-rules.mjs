@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { isObviousTestListing } from '../lib/featured-listings.ts';
 import { listingDocumentTitle, listingMetaDescription, listingTitle } from '../lib/listing-display.ts';
 import { authCallbackUrl, safeInternalPath } from '../lib/navigation.ts';
 import { canonicalDrivetrain, canonicalState, canonicalTransmission, drivetrainFilterValues, draftFromListing, engineValue, splitEngine, vehicleError, emptyVehicleDraft } from '../lib/vehicle.ts';
@@ -42,5 +43,13 @@ assert.equal(safeInternalPath('https://evil.test', '/dashboard'), '/dashboard');
 assert.equal(safeInternalPath('//evil.test', '/dashboard'), '/dashboard');
 assert.equal(safeInternalPath('/sell/success?listing_id=abc', '/dashboard'), '/sell/success?listing_id=abc');
 assert.equal(authCallbackUrl('https://www.fordexcursionforsale.com'), 'https://www.fordexcursionforsale.com/auth/callback?next=%2Fdashboard%3Fconfirmed%3D1');
+
+assert.equal(isObviousTestListing({ asking_price: 1, description: 'A real truck' }), true);
+assert.equal(isObviousTestListing({ asking_price: 99.99, description: null }), true);
+assert.equal(isObviousTestListing({ asking_price: 100, description: 'TEST LISTING - do not buy' }), true);
+assert.equal(isObviousTestListing({ asking_price: 45000, description: 'this is a test listing' }), true);
+assert.equal(isObviousTestListing({ asking_price: 45000, description: 'CLEAN' }), false);
+assert.equal(isObviousTestListing({ asking_price: 10000, description: null }), false);
+assert.equal(listingTitle({ year: 2002, trim: 'LIMITED', drivetrain: '4x4' }), '2002 Ford Excursion LIMITED 4x4');
 
 console.log('display and vehicle rules ok');
