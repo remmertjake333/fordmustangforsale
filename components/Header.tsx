@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 
@@ -21,7 +22,9 @@ export default function Header(){
 
   return <header className="header">
     <div className="container header-inner">
-      <a className="logo" href="/">FORD<br/><span>EXCURSION</span><br/><small>FOR SALE.COM</small></a>
+      <a className="brand-logo" href="/" aria-label="Ford Excursion For Sale">
+        <Image src="/images/logo.webp" alt="Ford Excursion For Sale" width={480} height={337} sizes="(max-width: 600px) 100px, 180px" priority />
+      </a>
       <nav className="nav">
         <a href="/">HOME</a>
         <a href="/browse">FIND EXCURSIONS</a>
