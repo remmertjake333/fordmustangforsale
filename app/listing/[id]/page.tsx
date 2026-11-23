@@ -1,18 +1,136 @@
+import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import InquiryForm from '@/components/InquiryForm';
 import FavoriteButton from '@/components/FavoriteButton';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
+import { formatUsd, listingDocumentTitle, listingMetaDescription, listingPhotoUrl, listingTitle, sortedPhotoPaths } from '@/lib/listing-display';
 
-export default async function Listing({params}:{params:Promise<{id:string}>}){
-  const {id}=await params;
-  const supabase=await createSupabaseServerClient();
-  const {data:l,error}=await supabase.from('listings').select('*, listing_photos(id,storage_path,sort_order)').eq('id',id).eq('status','active').maybeSingle();
-  if(error || !l) return <><Header/><main className="container"><div className="pagehead"><h1>LISTING <span className="lime">NOT FOUND</span></h1><p>This Excursion may have been sold, paused, or removed.</p><a className="btn primary" href="/browse">BACK TO EXCURSIONS</a></div></main></>;
-  const photos=(l.listing_photos||[]).sort((a:any,b:any)=>a.sort_order-b.sort_order); const urls=photos.map((p:any)=>`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/listing-photos/${p.storage_path}`); const hero=urls[0]||'/excursion-placeholder.svg';
-  const {data:seller}=await supabase.from('public_seller_profiles').select('display_name,city,state,seller_type,avatar_url,created_at').eq('id',l.seller_id).maybeSingle();
-  return <><Header/><main className="container"><div className="pagehead listingtop"><a href="/browse">← Back to Search Results</a><div><FavoriteButton listingId={l.id}/><span className="muted"> · Share · Report Listing</span></div></div>
-    <div className="listing-layout"><section><div className="gallery"><img src={hero} alt={`${l.year} Ford Excursion ${l.trim}`}/></div>{urls.length>1&&<div className="thumbs">{urls.slice(0,8).map((u:string,i:number)=><img key={u} src={u} alt={`Excursion photo ${i+1}`}/>)}</div>}
-      <div className="panel listing-summary"><h1>{l.year} FORD EXCURSION {String(l.trim).toUpperCase()} {l.drivetrain==='4WD'?'4X4':''}</h1><h2>{l.engine}</h2><div className="statgrid"><div className="stat">{Number(l.mileage).toLocaleString()} mi</div><div className="stat">{l.engine}</div><div className="stat">{l.transmission}</div><div className="stat">{l.drivetrain}</div></div></div>
-      <div className="panel contentpanel"><h2>DESCRIPTION</h2><p>{l.description||'The seller has not added a description yet.'}</p>{l.equipment&&<><h3>EQUIPMENT</h3><p>{l.equipment}</p></>}{l.modifications&&<><h3>MODIFICATIONS</h3><p>{l.modifications}</p></>}{l.history&&<><h3>HISTORY</h3><p>{l.history}</p></>}</div>
-    </section><aside className="panel sidebar"><div className="price">{Number(l.asking_price).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})}</div><p>📍 {l.city}, {l.state} {l.zip||''}</p><InquiryForm listingId={l.id} sellerId={l.seller_id}/><a className="btn" style={{width:'100%',marginTop:10,display:'block',textAlign:'center'}} href="/services">REQUEST INSPECTION</a><a className="btn" style={{width:'100%',marginTop:10,display:'block',textAlign:'center'}} href="/services">ARRANGE TRANSPORTATION</a><hr style={{borderColor:'#333',margin:'24px 0'}}/><h2>SELLER INFORMATION</h2><p><strong>{seller?.display_name||'Excursion Seller'}</strong></p><p className="muted">{seller?.city||l.city}, {seller?.state||l.state} · {seller?.seller_type==='dealer'?'Dealer':'Private Seller'}</p><div className="trustbox">✓ Buyer-focused marketplace<br/>✓ Seller information protected<br/>✓ Inspection & transportation available</div></aside></div></main></>;
+type ListingPhoto = { id: string; storage_path: string; sort_order: number };
+type PublicListing = {
+  id: string;
+  year: number;
+  trim: string;
+  engine: string;
+  drivetrain: string;
+  transmission: string;
+  mileage: number;
+  asking_price: number;
+  city: string;
+  state: string;
+  zip: string | null;
+  description: string | null;
+  equipment: string | null;
+  modifications: string | null;
+  history: string | null;
+  seller_id: string;
+  listing_photos: ListingPhoto[] | null;
+};
+
+async function getPublicListing(id: string) {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from('listings')
+    .select('*, listing_photos(id,storage_path,sort_order)')
+    .eq('id', id)
+    .eq('status', 'active')
+    .maybeSingle();
+  return { listing: data as PublicListing | null, error };
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const { listing } = await getPublicListing(id);
+  if (!listing) return { title: 'Listing not found', robots: { index: false, follow: false } };
+  const title = listingDocumentTitle(listing);
+  const description = listingMetaDescription(listing);
+  const image = listingPhotoUrl(sortedPhotoPaths(listing.listing_photos)[0]);
+  return {
+    title,
+    description,
+    alternates: { canonical: `/listing/${id}` },
+    openGraph: {
+      title: `${title} | FordExcursionForSale.com`,
+      description,
+      type: 'website',
+      url: `/listing/${id}`,
+      images: image ? [{ url: image, alt: listingTitle(listing) }] : undefined,
+    },
+    twitter: {
+      card: image ? 'summary_large_image' : 'summary',
+      title,
+      description,
+      images: image ? [image] : undefined,
+    },
+  };
+}
+
+export default async function Listing({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createSupabaseServerClient();
+  const { listing, error } = await getPublicListing(id);
+  if (error || !listing) {
+    return (
+      <>
+        <Header />
+        <main className="container">
+          <div className="pagehead">
+            <h1>LISTING <span className="lime">NOT FOUND</span></h1>
+            <p>This Excursion may have been sold, paused, or removed.</p>
+            <a className="btn primary" href="/browse">BACK TO EXCURSIONS</a>
+          </div>
+        </main>
+      </>
+    );
+  }
+  const urls = sortedPhotoPaths(listing.listing_photos).map((path) => listingPhotoUrl(path)).filter(Boolean);
+  const hero = urls[0] || '/excursion-placeholder.svg';
+  const title = listingTitle(listing);
+  const { data: seller } = await supabase.from('public_seller_profiles').select('display_name,city,state,seller_type,avatar_url,created_at').eq('id', listing.seller_id).maybeSingle();
+
+  return (
+    <>
+      <Header />
+      <main className="container">
+        <div className="pagehead listingtop">
+          <a href="/browse">← Back to Search Results</a>
+          <div><FavoriteButton listingId={listing.id} /><span className="muted"> · Share · Report Listing</span></div>
+        </div>
+        <div className="listing-layout">
+          <section>
+            <div className="gallery"><img src={hero} alt={title} /></div>
+            {urls.length > 1 && <div className="thumbs">{urls.slice(0, 8).map((url, i) => <img key={url} src={url} alt={`${title} photo ${i + 1}`} />)}</div>}
+            <div className="panel listing-summary">
+              <h1>{title.toUpperCase()}</h1>
+              <h2>{listing.engine}</h2>
+              <div className="statgrid">
+                <div className="stat">{Number(listing.mileage).toLocaleString()} mi</div>
+                <div className="stat">{listing.engine}</div>
+                <div className="stat">{listing.transmission}</div>
+                <div className="stat">{listing.drivetrain}</div>
+              </div>
+            </div>
+            <div className="panel contentpanel">
+              <h2>DESCRIPTION</h2>
+              <p>{listing.description || 'The seller has not added a description yet.'}</p>
+              {listing.equipment && <><h3>EQUIPMENT</h3><p>{listing.equipment}</p></>}
+              {listing.modifications && <><h3>MODIFICATIONS</h3><p>{listing.modifications}</p></>}
+              {listing.history && <><h3>HISTORY</h3><p>{listing.history}</p></>}
+            </div>
+          </section>
+          <aside className="panel sidebar">
+            <div className="price">{formatUsd(listing.asking_price)}</div>
+            <p>📍 {listing.city}, {listing.state} {listing.zip || ''}</p>
+            <InquiryForm listingId={listing.id} sellerId={listing.seller_id} />
+            <a className="btn" style={{ width: '100%', marginTop: 10, display: 'block', textAlign: 'center' }} href="/services">REQUEST INSPECTION</a>
+            <a className="btn" style={{ width: '100%', marginTop: 10, display: 'block', textAlign: 'center' }} href="/services">ARRANGE TRANSPORTATION</a>
+            <hr style={{ borderColor: '#333', margin: '24px 0' }} />
+            <h2>SELLER INFORMATION</h2>
+            <p><strong>{seller?.display_name || 'Excursion Seller'}</strong></p>
+            <p className="muted">{seller?.city || listing.city}, {seller?.state || listing.state} · {seller?.seller_type === 'dealer' ? 'Dealer' : 'Private Seller'}</p>
+            <div className="trustbox">✓ Buyer-focused marketplace<br />✓ Seller information protected<br />✓ Inspection & transportation available</div>
+          </aside>
+        </div>
+      </main>
+    </>
+  );
 }
