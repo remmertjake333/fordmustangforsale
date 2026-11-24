@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import InquiryForm from '@/components/InquiryForm';
+import ServiceRequestButtons from '@/components/ServiceRequestButtons';
 import FavoriteButton from '@/components/FavoriteButton';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { formatUsd, listingDocumentTitle, listingMetaDescription, listingPhotoUrl, listingTitle, sortedPhotoPaths } from '@/lib/listing-display';
@@ -86,6 +87,12 @@ export default async function Listing({ params }: { params: Promise<{ id: string
   const hero = urls[0] || '/excursion-placeholder.svg';
   const title = listingTitle(listing);
   const { data: seller } = await supabase.from('public_seller_profiles').select('display_name,city,state,seller_type,avatar_url,created_at').eq('id', listing.seller_id).maybeSingle();
+  const { data: { user } } = await supabase.auth.getUser();
+  let contact = { name: '', email: user?.email ?? '', phone: '' };
+  if (user) {
+    const { data: profile } = await supabase.from('profiles').select('display_name,phone').eq('id', user.id).maybeSingle();
+    contact = { name: profile?.display_name ?? '', email: user.email ?? '', phone: profile?.phone ?? '' };
+  }
 
   return (
     <>
@@ -121,8 +128,7 @@ export default async function Listing({ params }: { params: Promise<{ id: string
             <div className="price">{formatUsd(listing.asking_price)}</div>
             <p>📍 {listing.city}, {listing.state} {listing.zip || ''}</p>
             <InquiryForm listingId={listing.id} sellerId={listing.seller_id} />
-            <a className="btn" style={{ width: '100%', marginTop: 10, display: 'block', textAlign: 'center' }} href="/services">REQUEST INSPECTION</a>
-            <a className="btn" style={{ width: '100%', marginTop: 10, display: 'block', textAlign: 'center' }} href="/services">ARRANGE TRANSPORTATION</a>
+            <ServiceRequestButtons listingId={listing.id} listingLabel={title} contact={contact} />
             <hr style={{ borderColor: '#333', margin: '24px 0' }} />
             <h2>SELLER INFORMATION</h2>
             <p><strong>{seller?.display_name || 'Excursion Seller'}</strong></p>

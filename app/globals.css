@@ -10,6 +10,16 @@
 .header{height:auto;min-height:82px;overflow:visible;padding-top:8px;padding-bottom:8px}
 .brand-logo{display:flex;align-items:center;flex:0 0 auto;line-height:0}
 .brand-logo img{height:90px;width:auto;max-width:none}
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:40;display:grid;place-items:center;padding:16px}
+.modal{width:min(560px,100%);max-height:min(92vh,840px);overflow:auto;background:#0c0c0c;border:1px solid #444;border-radius:12px;padding:22px}
+.modal .stack{margin-top:12px}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.request-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--lime);color:var(--lime);font-weight:800;font-size:13px;padding:8px 12px;white-space:nowrap}
+.request-badge span{background:var(--lime);color:#050505;border-radius:99px;min-width:22px;padding:0 6px;text-align:center}
+.filter-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.filter-row a{border:1px solid #444;padding:8px 12px;font-size:13px;font-weight:800}
+.filter-row a.active{border-color:var(--lime);color:var(--lime)}
+.inquiry p{margin:6px 0}
 @media(max-width:900px){.brand-logo img{height:68px}}
 @media(max-width:600px){.brand-logo img{height:62px}}
 /* Hero photo credit: public/images/CREDITS.md */

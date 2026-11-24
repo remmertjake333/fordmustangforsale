@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { isObviousTestListing } from '../lib/featured-listings.ts';
+import { parseServiceRequest } from '../lib/service-requests.ts';
 import { listingDocumentTitle, listingMetaDescription, listingTitle } from '../lib/listing-display.ts';
 import { authCallbackUrl, safeInternalPath } from '../lib/navigation.ts';
 import { canonicalDrivetrain, canonicalState, canonicalTransmission, drivetrainFilterValues, draftFromListing, engineValue, splitEngine, vehicleError, emptyVehicleDraft } from '../lib/vehicle.ts';
@@ -52,4 +53,23 @@ assert.equal(isObviousTestListing({ asking_price: 45000, description: 'CLEAN' })
 assert.equal(isObviousTestListing({ asking_price: 10000, description: null }), false);
 assert.equal(listingTitle({ year: 2002, trim: 'LIMITED', drivetrain: '4x4' }), '2002 Ford Excursion LIMITED 4x4');
 
+const tomorrow = new Date();
+tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+const day = tomorrow.toISOString().slice(0, 10);
+const transport = parseServiceRequest({
+  type: 'transport',
+  listing_id: '71208c64-ee63-4d59-9f50-936c81235f6e',
+  name: 'Ada',
+  email: 'ada@example.com',
+  phone: '(979) 555-0100',
+  pickup: 'College Station, TX',
+  dropoff: 'Dallas, TX',
+  preferred_date: day,
+  notes: 'Call first',
+  company_website: '',
+});
+assert.equal('error' in transport, false);
+assert.equal(parseServiceRequest({ fax_number: 'spam.example', type: 'transport' }).honeypot, true);
+const bad = parseServiceRequest({ type: 'inspection', listing_id: 'not-an-id', name: 'A', email: 'nope', phone: '12' });
+assert.match('error' in bad ? bad.error : '', /listing|email|phone/);
 console.log('display and vehicle rules ok');

@@ -7,11 +7,23 @@ import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 
 export default function Header(){
   const [signedIn,setSignedIn]=useState(false);
+  const [requestCount,setRequestCount]=useState<number | null>(null);
   const supabase=createSupabaseBrowserClient();
 
   useEffect(()=>{
-    supabase.auth.getUser().then(({data})=>setSignedIn(!!data.user));
-    const {data}=supabase.auth.onAuthStateChange((_e,s)=>setSignedIn(!!s));
+    async function sync(user: { app_metadata?: Record<string, unknown> } | null) {
+      setSignedIn(!!user);
+      if (user?.app_metadata?.role !== 'admin') {
+        setRequestCount(null);
+        return;
+      }
+      const res = await fetch('/api/admin/service-requests');
+      if (!res.ok) return;
+      const data = await res.json().catch(() => ({}));
+      setRequestCount(typeof data.newCount === 'number' ? data.newCount : 0);
+    }
+    supabase.auth.getUser().then(({data})=>sync(data.user));
+    const {data}=supabase.auth.onAuthStateChange((_e,session)=>sync(session?.user ?? null));
     return()=>data.subscription.unsubscribe();
   },[]);
 
@@ -34,6 +46,7 @@ export default function Header(){
         <a href="/contact">CONTACT</a>
       </nav>
       <div className="header-actions">
+        {requestCount !== null && <a className="request-badge" href="/admin#requests">REQUESTS{requestCount > 0 && <span>{requestCount}</span>}</a>}
         {signedIn
           ? <>
               <a className="btn" href="/dashboard">MY ACCOUNT</a>
