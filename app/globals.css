@@ -20,6 +20,9 @@
 .filter-row a{border:1px solid #444;padding:8px 12px;font-size:13px;font-weight:800}
 .filter-row a.active{border-color:var(--lime);color:var(--lime)}
 .inquiry p{margin:6px 0}
+.sold-banner{background:#3b1111;border:1px solid #9b3333;color:#ffd0d0;padding:16px 18px;margin-bottom:14px}
+.sold-banner strong{display:block;font-size:28px;letter-spacing:.14em}
+.sold-badge{background:#9b3333;color:#fff}
 @media(max-width:900px){.brand-logo img{height:68px}}
 @media(max-width:600px){.brand-logo img{height:62px}}
 /* Hero photo credit: public/images/CREDITS.md */

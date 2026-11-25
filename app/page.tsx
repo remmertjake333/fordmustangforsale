@@ -1,5 +1,6 @@
 import Header from '@/components/Header';
 import FeaturedExcursions from '@/components/FeaturedExcursions';
+import RecentlySold from '@/components/RecentlySold';
 
 export const revalidate = 60;
 
@@ -38,6 +39,7 @@ export default function Home() {
             <h2>FEATURED <span className="lime">EXCURSIONS</span></h2>
             <FeaturedExcursions />
           </section>
+          <RecentlySold />
           <section className="section">
             <div className="features">
               {[

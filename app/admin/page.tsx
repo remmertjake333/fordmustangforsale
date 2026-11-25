@@ -42,7 +42,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (status) requestQuery = requestQuery.eq('status', status);
 
   const [{ data: listings }, { data: sellers }, { data: subscriptions }, { data: payments }, requestResult, newCountResult] = await Promise.all([
-    supabase.from('listings').select('id,year,trim,engine,drivetrain,mileage,asking_price,city,state,status,is_featured,created_at,seller_id').order('created_at', { ascending: false }),
+    supabase.from('listings').select('id,year,trim,engine,drivetrain,mileage,asking_price,sold_price,city,state,status,is_featured,created_at,seller_id').order('created_at', { ascending: false }),
     supabase.from('profiles').select('id,display_name,city,state,seller_type,created_at').order('created_at', { ascending: false }),
     supabase.from('subscriptions').select('id,status,price_cents,current_period_end,cancel_at_period_end,listing_id,seller_id').order('created_at', { ascending: false }),
     supabase.from('listing_payments').select('id,amount_cents,status,created_at,listing_id,seller_id').order('created_at', { ascending: false }).limit(25),
@@ -115,7 +115,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 </div>
                 <span className="status">{listing.status.toUpperCase()}</span>
                 <Link className="btn secondary" href={`/listing/${listing.id}`}>VIEW</Link>
-                <AdminListingControls listingId={listing.id} status={listing.status} featured={listing.is_featured} />
+                <AdminListingControls listingId={listing.id} status={listing.status} featured={listing.is_featured} label={`${listing.year} Ford Excursion ${listing.trim}`} soldPrice={listing.sold_price} />
               </div>
             ))}
             {!(listings || []).length && <p>No listings yet.</p>}

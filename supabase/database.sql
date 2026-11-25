@@ -47,6 +47,7 @@ create table if not exists public.listings (
   history text,
   is_featured boolean not null default false,
   published_at timestamptz,
+  sold_price numeric(12,2) check (sold_price is null or sold_price >= 0),
   sold_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -148,12 +149,13 @@ drop policy if exists "seller manages own listings" on public.listings;
 drop policy if exists "seller creates draft listings" on public.listings;
 drop policy if exists "seller updates own nonactive listings" on public.listings;
 drop policy if exists "seller updates active listing fields" on public.listings;
-create policy "public can view active listings" on public.listings for select using (status = 'active');
+create policy "public can view active or sold listings" on public.listings for select using (status in ('active', 'sold'));
 create policy "seller creates draft listings" on public.listings for insert with check (auth.uid() = seller_id and status = 'draft');
 create policy "seller updates own nonactive listings" on public.listings for update using (auth.uid() = seller_id and status <> 'active') with check (auth.uid() = seller_id and status <> 'active');
 create policy "seller updates active listing fields" on public.listings for update using (auth.uid() = seller_id and status = 'active') with check (auth.uid() = seller_id and status = 'active');
 
-create policy "public can view photos for active listings" on public.listing_photos for select using (exists (select 1 from public.listings l where l.id = listing_id and l.status = 'active'));
+drop policy if exists "public can view photos for active listings" on public.listing_photos;
+create policy "public can view photos for active or sold listings" on public.listing_photos for select using (exists (select 1 from public.listings l where l.id = listing_id and l.status in ('active', 'sold')));
 create policy "seller manages own photos" on public.listing_photos for all using (exists (select 1 from public.listings l where l.id = listing_id and l.seller_id = auth.uid())) with check (exists (select 1 from public.listings l where l.id = listing_id and l.seller_id = auth.uid()));
 create policy "users manage own favorites" on public.favorites for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "buyers create inquiries" on public.inquiries for insert with check ((buyer_id = auth.uid() or buyer_id is null) and exists (select 1 from public.listings l where l.id = listing_id and l.status = 'active' and l.seller_id = seller_id));

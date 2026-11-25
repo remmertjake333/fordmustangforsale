@@ -11,6 +11,9 @@ export async function POST(req: Request) {
   const listingId = body?.listingId as string | undefined;
   const status = body?.status as string | undefined;
   if (!listingId || !status || !allowed.has(status)) return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+  if (status === 'sold') return NextResponse.json({ error: 'Enter the sale price to mark this listing sold.' }, { status: 400 });
+  const { data: existing } = await supabase.from('listings').select('status').eq('id', listingId).eq('seller_id', user.id).maybeSingle();
+  if (existing?.status === 'sold') return NextResponse.json({ error: 'Sold listings stay sold.' }, { status: 400 });
 
   const update: Record<string, unknown> = { status };
   if (status === 'sold') update.sold_at = new Date().toISOString();

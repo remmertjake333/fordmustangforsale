@@ -175,14 +175,16 @@ if (event.type === 'customer.subscription.updated' || event.type === 'customer.s
       ['canceled', 'unpaid', 'incomplete_expired'].includes(status);
 
     if (shouldExpire) {
-
-      await admin
-        .from('listings')
-        .update({ status: 'expired' })
-        .eq('id', row.listing_id)
-        .eq('seller_id', row.seller_id)
-        .in('status', ['active', 'paused', 'pending_payment']);
-
+      const { data: listingRow } = await admin.from('listings').select('status').eq('id', row.listing_id).maybeSingle();
+      // A sold listing stays sold. Canceling its subscription must not mark it expired.
+      if (listingRow?.status !== 'sold') {
+        await admin
+          .from('listings')
+          .update({ status: 'expired' })
+          .eq('id', row.listing_id)
+          .eq('seller_id', row.seller_id)
+          .in('status', ['active', 'paused', 'pending_payment']);
+      }
     }
 
   }

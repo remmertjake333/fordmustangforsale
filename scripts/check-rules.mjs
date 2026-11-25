@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { isObviousTestListing } from '../lib/featured-listings.ts';
 import { parseServiceRequest } from '../lib/service-requests.ts';
+import { parseSalePrice } from '../lib/sale-price.ts';
 import { listingDocumentTitle, listingMetaDescription, listingTitle } from '../lib/listing-display.ts';
 import { authCallbackUrl, safeInternalPath } from '../lib/navigation.ts';
 import { canonicalDrivetrain, canonicalState, canonicalTransmission, drivetrainFilterValues, draftFromListing, engineValue, splitEngine, vehicleError, emptyVehicleDraft } from '../lib/vehicle.ts';
@@ -72,4 +73,9 @@ assert.equal('error' in transport, false);
 assert.equal(parseServiceRequest({ fax_number: 'spam.example', type: 'transport' }).honeypot, true);
 const bad = parseServiceRequest({ type: 'inspection', listing_id: 'not-an-id', name: 'A', email: 'nope', phone: '12' });
 assert.match('error' in bad ? bad.error : '', /listing|email|phone/);
+assert.equal(parseSalePrice('24500'), 24500);
+assert.equal(parseSalePrice('$24,500.50'), 24500.5);
+assert.equal(parseSalePrice('0'), null);
+assert.equal(parseSalePrice('-5'), null);
+assert.equal(parseSalePrice('nope'), null);
 console.log('display and vehicle rules ok');

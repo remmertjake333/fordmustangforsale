@@ -40,6 +40,7 @@ export default function Header(){
       <nav className="nav">
         <a href="/">HOME</a>
         <a href="/browse">FIND EXCURSIONS</a>
+        <a href="/sold">SOLD</a>
         <a href="/sell">SELL YOUR EXCURSION</a>
         <a href="/services">SERVICES</a>
         <a href="/about">ABOUT</a>
