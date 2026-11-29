@@ -15,5 +15,5 @@ export function authCallbackUrl(origin: string, nextPath = '/dashboard?confirmed
 
 export function configuredSiteUrl() {
   const value = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, '');
-  return value || 'https://www.fordexcursionforsale.com';
+  return value || 'https://www.fordmustangforsale.com';
 }

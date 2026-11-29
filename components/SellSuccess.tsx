@@ -11,7 +11,8 @@ type ListingState = {
   status: string;
   year: number;
   trim: string;
-  drivetrain: string;
+  year_half?: boolean | null;
+  body_style?: string | null;
   engine: string;
   city: string;
   state: string;
@@ -36,7 +37,7 @@ export default function SellSuccess() {
     async function load() {
       const { data, error } = await supabase
         .from('listings')
-        .select('id,status,year,trim,drivetrain,engine,city,state,asking_price')
+        .select('id,status,year,year_half,trim,body_style,engine,city,state,asking_price')
         .eq('id', id)
         .maybeSingle();
       if (stop) return data?.status ?? null;
@@ -62,7 +63,7 @@ export default function SellSuccess() {
     return () => { stop = true; };
   }, []);
 
-  const title = listing ? listingTitle(listing) : 'Your Excursion';
+  const title = listing ? listingTitle(listing) : 'Your Mustang';
   const live = listing?.status === 'active';
   const pending = listing?.status === 'pending_payment';
 
@@ -71,7 +72,7 @@ export default function SellSuccess() {
       <Header />
       <main className="container">
         <div className="pagehead">
-          <h1>{missing ? 'LISTING ' : live ? 'YOUR EXCURSION IS ' : 'PAYMENT '}<span className="lime">{missing ? 'NOT FOUND' : live ? 'LIVE' : 'RECEIVED'}</span></h1>
+          <h1>{missing ? 'LISTING ' : live ? 'YOUR MUSTANG IS ' : 'PAYMENT '}<span className="lime">{missing ? 'NOT FOUND' : live ? 'LIVE' : 'RECEIVED'}</span></h1>
           <p>{live ? 'Buyers can find this listing in search.' : missing ? 'Open your dashboard to see saved listings.' : 'Stripe is confirming the subscription. Your vehicle details are saved.'}</p>
         </div>
         <SellProgress current={live ? 6 : 5} />

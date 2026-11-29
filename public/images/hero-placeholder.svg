@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Neutral placeholder background">
+  <rect width="1600" height="900" fill="#1a1d24"/>
+  <g fill="none" stroke="#2a2e38" stroke-width="2">
+    <path d="M0 720 L1600 420"/>
+    <path d="M0 780 L1600 480"/>
+    <path d="M200 900 L700 0"/>
+    <path d="M500 900 L1000 0"/>
+  </g>
+  <text x="40" y="860" fill="#8d887e" font-family="Arial, Helvetica, sans-serif" font-size="22">PLACEHOLDER BACKGROUND — replace before launch</text>
+</svg>

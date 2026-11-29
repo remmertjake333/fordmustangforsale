@@ -3,7 +3,7 @@
 import { FormEvent, useState } from 'react';
 import VehicleFormFields from '@/components/VehicleFormFields';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
-import { VehicleDraft, draftFromListing, engineValue, vehicleError } from '@/lib/vehicle';
+import { VehicleDraft, draftFromListing, listingColumns, vehicleError } from '@/lib/vehicle';
 
 export default function EditListingForm({ listing }: { listing: { id: string; description?: string | null; equipment?: string | null; modifications?: string | null; history?: string | null } & Record<string, unknown> }) {
   const [draft, setDraft] = useState<VehicleDraft>(() => draftFromListing(listing));
@@ -28,20 +28,7 @@ export default function EditListingForm({ listing }: { listing: { id: string; de
     setMessage('');
     const supabase = createSupabaseBrowserClient();
     const payload = {
-      year: Number(draft.year),
-      trim: draft.trim.trim(),
-      engine: engineValue(draft),
-      drivetrain: draft.drivetrain,
-      transmission: draft.transmission,
-      mileage: Number(draft.mileage),
-      exterior_color: draft.exterior_color.trim(),
-      interior_color: draft.interior_color.trim() || null,
-      vin: draft.vin.trim() || null,
-      asking_price: Number(draft.asking_price),
-      city: draft.city.trim(),
-      state: draft.state,
-      zip: draft.zip.trim() || null,
-      title_status: draft.title_status.trim(),
+      ...listingColumns(draft),
       description,
       equipment,
       modifications,

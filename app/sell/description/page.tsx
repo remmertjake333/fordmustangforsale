@@ -53,15 +53,15 @@ export default function Description() {
       <Header />
       <main className="container">
         <div className="pagehead">
-          <h1>LIST YOUR EXCURSION — <span className="lime">DESCRIPTION</span></h1>
-          <p>Tell buyers what makes your Excursion worth a look. The public title stays the one generated from year, trim, and drivetrain.</p>
+          <h1>LIST YOUR MUSTANG — <span className="lime">DESCRIPTION</span></h1>
+          <p>Tell buyers what makes the car worth a look. The public title stays the one generated from year, trim, and body style.</p>
         </div>
         <SellProgress current={3} />
         <section className="panel" style={{ padding: 28 }}>
           <div className="stack">
             <label>Description<textarea className="input textarea" rows={7} value={description} onChange={(e) => { dirty.current = true; setDescription(e.target.value); }} placeholder="Describe condition, maintenance, ownership, recent work, and anything a buyer should know." /></label>
-            <label>Equipment & Features<textarea className="input textarea" rows={5} value={equipment} onChange={(e) => { dirty.current = true; setEquipment(e.target.value); }} placeholder="Leather, third row, sunroof, navigation, tow package, etc." /></label>
-            <label>Modifications & Upgrades<textarea className="input textarea" rows={5} value={modifications} onChange={(e) => { dirty.current = true; setModifications(e.target.value); }} placeholder="Lift, wheels/tires, tuning, suspension, exhaust, lighting, etc." /></label>
+            <label>Equipment & Features<textarea className="input textarea" rows={5} value={equipment} onChange={(e) => { dirty.current = true; setEquipment(e.target.value); }} placeholder="Seats, audio, options, packages, and anything a buyer would expect to see." /></label>
+            <label>Modifications & Upgrades<textarea className="input textarea" rows={5} value={modifications} onChange={(e) => { dirty.current = true; setModifications(e.target.value); }} placeholder="Wheels, suspension, exhaust, tune, or anything that is not stock." /></label>
             <label>Vehicle History<textarea className="input textarea" rows={5} value={history} onChange={(e) => { dirty.current = true; setHistory(e.target.value); }} placeholder="Ownership history, accidents, service records, title information, etc." /></label>
           </div>
           {error && <div className="error">{error}</div>}

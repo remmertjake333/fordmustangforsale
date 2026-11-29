@@ -1,58 +1,99 @@
 import assert from 'node:assert/strict';
+import { getPosts, renderMarkdown } from '../lib/blog.ts';
 import { isObviousTestListing } from '../lib/featured-listings.ts';
-import { parseServiceRequest } from '../lib/service-requests.ts';
-import { parseSalePrice } from '../lib/sale-price.ts';
 import { listingDocumentTitle, listingMetaDescription, listingTitle } from '../lib/listing-display.ts';
 import { authCallbackUrl, safeInternalPath } from '../lib/navigation.ts';
-import { canonicalDrivetrain, canonicalState, canonicalTransmission, drivetrainFilterValues, draftFromListing, engineValue, splitEngine, vehicleError, emptyVehicleDraft } from '../lib/vehicle.ts';
+import { parseServiceRequest } from '../lib/service-requests.ts';
+import { parseSalePrice } from '../lib/sale-price.ts';
+import {
+  canonicalState,
+  canonicalTransmission,
+  draftFromListing,
+  emptyVehicleDraft,
+  engineValue,
+  formatModelYear,
+  generationForYear,
+  listingColumns,
+  vehicleError,
+} from '../lib/vehicle.ts';
 
-assert.equal(listingTitle({ year: 2003, trim: 'Limited', drivetrain: '4x4' }), '2003 Ford Excursion Limited 4x4');
-assert.equal(listingTitle({ year: 2003, trim: 'Limited', drivetrain: '4WD' }), '2003 Ford Excursion Limited 4x4');
-assert.equal(listingTitle({ year: 2003, trim: 'Limited', drivetrain: '4x2' }), '2003 Ford Excursion Limited');
-assert.equal(listingTitle({ year: 2003, trim: 'Limited', drivetrain: '4x4' }).toUpperCase(), '2003 FORD EXCURSION LIMITED 4X4');
+assert.equal(formatModelYear(1964, true), '1964½');
+assert.equal(formatModelYear(1964, false), '1964');
+assert.equal(generationForYear(1964), '1st');
+assert.equal(generationForYear(1976), 'mustang-ii');
+assert.equal(generationForYear(1988), 'fox');
+assert.equal(generationForYear(1996), 'sn95');
+assert.equal(generationForYear(2001), 'new-edge');
+assert.equal(generationForYear(2012), 's197');
+assert.equal(generationForYear(2020), 's550');
+assert.equal(generationForYear(2025), 's650');
 
-const title = listingDocumentTitle({ year: 2003, trim: 'Limited', drivetrain: '4x4', engine: '7.3L Power Stroke Diesel', asking_price: 18500, city: 'Dallas', state: 'TX' });
-assert.equal(title, '2003 Ford Excursion Limited 4x4 · 7.3L Power Stroke Diesel · $18,500 · Dallas, TX');
-assert.match(listingMetaDescription({ year: 2003, trim: 'Limited', drivetrain: '4x2', engine: '5.4L V8', asking_price: 9000, city: 'Austin', state: 'TX' }), /5\.4L V8/);
-assert.match(listingMetaDescription({ year: 2003, trim: 'Limited', drivetrain: '4x2', engine: '5.4L V8', asking_price: 9000, city: 'Austin', state: 'TX' }), /Austin, TX/);
+assert.equal(listingTitle({ year: 1967, trim: 'GT', body_style: 'Fastback' }), '1967 Ford Mustang GT Fastback');
+assert.equal(listingTitle({ year: 1964, year_half: true, trim: 'Base', body_style: 'Coupe' }), '1964½ Ford Mustang Base Coupe');
+assert.equal(listingTitle({ year: 2024, trim: 'Dark Horse', body_style: 'Coupe' }).toUpperCase(), '2024 FORD MUSTANG DARK HORSE COUPE');
 
-assert.equal(canonicalDrivetrain('4WD'), '4x4');
-assert.equal(canonicalDrivetrain('2WD'), '4x2');
-assert.equal(canonicalDrivetrain('AWD'), 'AWD');
-assert.deepEqual(drivetrainFilterValues('4x4'), drivetrainFilterValues('4WD'));
-assert.ok(drivetrainFilterValues('4x4')?.includes('4WD'));
+const title = listingDocumentTitle({ year: 2018, trim: 'GT', body_style: 'Fastback', engine: '5.0L V8', asking_price: 32900, city: 'Austin', state: 'TX' });
+assert.equal(title, '2018 Ford Mustang GT Fastback · 5.0L V8 · $32,900 · Austin, TX');
+const description = listingMetaDescription({ year: 2018, trim: 'GT', body_style: 'Fastback', generation: 's550', transmission: 'Manual', engine: '5.0L V8', asking_price: 32900, city: 'Austin', state: 'TX' });
+assert.match(description, /5\.0L V8/);
+assert.match(description, /Austin, TX/);
+assert.match(description, /FordMustangForSale\.com/);
+
 assert.equal(canonicalState('Texas'), 'TX');
 assert.equal(canonicalState('tx'), 'TX');
 assert.equal(canonicalState('Ontario'), 'Ontario');
 assert.equal(canonicalTransmission('auto'), 'Automatic');
-assert.equal(canonicalTransmission('5-speed manual'), '5-speed manual');
-assert.deepEqual(splitEngine('6.0L Power Stroke Diesel'), { engineChoice: '6.0L Power Stroke Diesel', engineOther: '' });
-assert.deepEqual(splitEngine('7.3 Powerstroke, studded'), { engineChoice: 'Other', engineOther: '7.3 Powerstroke, studded' });
+assert.equal(canonicalTransmission('5-speed manual'), 'Manual');
+assert.equal(canonicalTransmission(''), '');
 
-const custom = draftFromListing({ year: 2003, trim: 'XLT', engine: '7.3 Powerstroke, studded', drivetrain: '4WD', transmission: 'Manual', mileage: 1000, exterior_color: 'White', asking_price: 10, city: 'Dallas', state: 'Texas', title_status: 'Clean' });
-assert.equal(custom.engineChoice, 'Other');
-assert.equal(engineValue(custom), '7.3 Powerstroke, studded');
-assert.equal(custom.drivetrain, '4x4');
+const custom = draftFromListing({
+  year: 1993,
+  year_half: false,
+  trim: 'SVT Cobra',
+  body_style: 'Hatchback',
+  engine: '5.0L V8',
+  transmission: 'Manual',
+  mileage: 1000,
+  exterior_color: 'Teal',
+  asking_price: 24900,
+  city: 'Dallas',
+  state: 'Texas',
+  title_status: 'Clean',
+});
+assert.equal(engineValue(custom), '5.0L V8');
 assert.equal(custom.state, 'TX');
 assert.equal(custom.transmission, 'Manual');
 assert.equal(vehicleError(custom), null);
+assert.equal(listingColumns(custom).generation, 'fox');
+assert.equal(listingColumns(custom).body_style, 'Hatchback');
+
+const half = emptyVehicleDraft();
+Object.assign(half, custom, { yearValue: '1964.5', trimChoice: 'GT', bodyStyle: 'Convertible' });
+assert.equal(vehicleError(half), null);
+assert.equal(listingColumns(half).year, 1964);
+assert.equal(listingColumns(half).year_half, true);
+assert.equal(listingColumns(half).generation, '1st');
 
 const blank = emptyVehicleDraft();
-blank.transmission = '';
 assert.match(vehicleError(blank) || '', /model year/);
 
 assert.equal(safeInternalPath('https://evil.test', '/dashboard'), '/dashboard');
 assert.equal(safeInternalPath('//evil.test', '/dashboard'), '/dashboard');
 assert.equal(safeInternalPath('/sell/success?listing_id=abc', '/dashboard'), '/sell/success?listing_id=abc');
-assert.equal(authCallbackUrl('https://www.fordexcursionforsale.com'), 'https://www.fordexcursionforsale.com/auth/callback?next=%2Fdashboard%3Fconfirmed%3D1');
+assert.equal(authCallbackUrl('https://www.fordmustangforsale.com'), 'https://www.fordmustangforsale.com/auth/callback?next=%2Fdashboard%3Fconfirmed%3D1');
 
-assert.equal(isObviousTestListing({ asking_price: 1, description: 'A real truck' }), true);
+assert.equal(isObviousTestListing({ asking_price: 1, description: 'A real car' }), true);
 assert.equal(isObviousTestListing({ asking_price: 99.99, description: null }), true);
 assert.equal(isObviousTestListing({ asking_price: 100, description: 'TEST LISTING - do not buy' }), true);
 assert.equal(isObviousTestListing({ asking_price: 45000, description: 'this is a test listing' }), true);
 assert.equal(isObviousTestListing({ asking_price: 45000, description: 'CLEAN' }), false);
 assert.equal(isObviousTestListing({ asking_price: 10000, description: null }), false);
-assert.equal(listingTitle({ year: 2002, trim: 'LIMITED', drivetrain: '4x4' }), '2002 Ford Excursion LIMITED 4x4');
+
+const posts = getPosts();
+assert.equal(posts.length, 2);
+assert.ok(posts.every((post) => post.draft));
+assert.match(renderMarkdown('Hello **DRAFT**'), /<strong>DRAFT<\/strong>/);
+assert.match(renderMarkdown('<script>alert(1)</script>'), /&lt;script&gt;/);
 
 const tomorrow = new Date();
 tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);

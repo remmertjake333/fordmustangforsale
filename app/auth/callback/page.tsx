@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import { safeInternalPath } from '@/lib/navigation';
@@ -56,9 +57,9 @@ export default function AuthCallback() {
   return (
     <main className="auth-shell">
       <div className="auth-card">
-        <a href="/" className="brand-mini">FORD <span>EXCURSION</span> FOR SALE.COM</a>
+        <Link href="/" className="brand-logo" aria-label="FordMustangForSale.com"><img src="/images/wordmark.svg" alt="" width={420} height={78} /></Link>
         <h1>{message}</h1>
-        <p className="muted">You will be returned to FordExcursionForSale.com.</p>
+        <p className="muted">You will be returned to FordMustangForSale.com.</p>
       </div>
     </main>
   );

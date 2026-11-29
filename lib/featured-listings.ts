@@ -9,15 +9,18 @@ export function isObviousTestListing(listing: { asking_price?: number | string |
 export type FeaturedListing = {
   id: string;
   year: number;
+  year_half?: boolean | null;
+  generation?: string | null;
   trim: string;
+  body_style?: string | null;
   engine: string | null;
-  drivetrain: string | null;
   transmission: string | null;
   mileage: number;
   asking_price: number;
   city: string;
   state: string;
   description: string | null;
+  is_featured?: boolean | null;
   listing_photos: { storage_path: string; sort_order: number }[] | null;
 };
 
@@ -27,7 +30,7 @@ export async function getFeaturedListings(): Promise<{ listings: FeaturedListing
   if (!base || !key) return { listings: [], error: true };
 
   const params = new URLSearchParams({
-    select: 'id,year,trim,engine,drivetrain,transmission,mileage,asking_price,city,state,description,listing_photos(storage_path,sort_order)',
+    select: 'id,year,year_half,generation,trim,body_style,engine,transmission,mileage,asking_price,city,state,description,is_featured,listing_photos(storage_path,sort_order)',
     status: 'eq.active',
     asking_price: 'gte.100',
     or: '(description.is.null,description.not.ilike.*TEST LISTING*)',

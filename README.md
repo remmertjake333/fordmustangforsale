@@ -1,17 +1,19 @@
-# FordExcursionForSale.com — Production Foundation v0.8
+# FordMustangForSale.com
 
-v0.8 moves the project from feature completion toward production integration.
+Mustang marketplace for shoppers and sellers, built with Next.js, Supabase, Stripe, and Vercel. Listings run from 1964½ through the current generation. Sellers confirm an email before they can post. An admin can mark an account verified and, optionally, phone-verified. Buyers can report a listing into `/admin`.
 
-## Added in v0.8
-- Production health endpoint at `/api/health`.
-- Optional transactional email integration using Resend's HTTP API.
-- Buyer inquiry email notification to the seller when email is configured.
-- Production Vercel configuration.
-- Expanded production environment template.
-- Detailed Supabase, Stripe, email, Vercel, GoDaddy, and end-to-end launch checklist.
-- Version bumped to 0.8.0.
+This work lives on the `mustang-site` branch so it can move to its own repository. Do not merge it into the Excursion site's `main`.
 
-## Important
-No real credentials are included. Configure production secrets in Vercel/Supabase/Stripe rather than committing them to the repository.
+No credentials belong in the repo. Copy `.env.example` and follow `SETUP.md` for the GitHub repo, Supabase project, Stripe price, webhook, Vercel project, and DNS.
 
-See `docs/LAUNCH-CHECKLIST.md` for the exact production sequence.
+```bash
+npm install
+npm test
+npm run lint
+npm run build
+npm run dev
+```
+
+Without Supabase environment variables, the home page, search, and `/listing/sample` render labeled placeholder cars so the layout can be reviewed. Those cars are not for sale.
+
+The blog is markdown files in `content/blog`. Drafts are marked DRAFT and are omitted from the sitemap and `/blog/rss.xml`.

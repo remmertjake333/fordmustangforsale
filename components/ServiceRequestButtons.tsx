@@ -75,7 +75,7 @@ export default function ServiceRequestButtons({
             </div>
             <p className="muted">{listingLabel}</p>
             {sent ? (
-              <div className="success">Thanks! Success Motors will contact you shortly.</div>
+              <div className="success">Thanks. We will contact you shortly.</div>
             ) : (
               <form className="stack" onSubmit={submit}>
                 <label className="hp">Fax<input name="fax_number" tabIndex={-1} autoComplete="off" /></label>
@@ -85,7 +85,7 @@ export default function ServiceRequestButtons({
                 {type === 'transport' ? (
                   <>
                     <label>Pickup location<input className="input" name="pickup" required placeholder="City, address, or dealer" /></label>
-                    <label>Drop-off location<input className="input" name="dropoff" required placeholder="Where the Excursion should be delivered" /></label>
+                    <label>Drop-off location<input className="input" name="dropoff" required placeholder="Where the car should be delivered" /></label>
                     <label>Preferred date<input className="input" name="preferred_date" type="date" required /></label>
                   </>
                 ) : (
@@ -100,7 +100,7 @@ export default function ServiceRequestButtons({
                     <label>Inspection location / notes<textarea className="input textarea" name="location" required placeholder="Where the truck can be inspected, and anything the inspector should know." /></label>
                   </>
                 )}
-                <label>Notes<textarea className="input textarea" name="notes" placeholder="Anything else Success Motors should know." /></label>
+                <label>Notes<textarea className="input textarea" name="notes" placeholder="Anything else we should know." /></label>
                 {error && <div className="error">{error}</div>}
                 <button className="btn primary" disabled={busy}>{busy ? 'SENDING…' : 'SEND REQUEST'}</button>
               </form>

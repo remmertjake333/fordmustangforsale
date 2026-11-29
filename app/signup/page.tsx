@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import Link from 'next/link';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import { authCallbackUrl } from '@/lib/navigation';
 
@@ -43,7 +44,7 @@ export default function Signup() {
     return (
       <main className="auth-shell">
         <div className="auth-card">
-          <a href="/" className="brand-mini">FORD <span>EXCURSION</span> FOR SALE.COM</a>
+          <Link href="/" className="brand-logo" aria-label="FordMustangForSale.com"><img src="/images/wordmark.svg" alt="" width={420} height={78} /></Link>
           <h1>CHECK YOUR <span className="lime">EMAIL</span></h1>
           <div className="success">We sent a confirmation link to <strong>{sentTo}</strong>.</div>
           <p>Open that email and confirm your account. The link brings you back to this site. If you open it in this browser, you will be signed in.</p>
@@ -59,9 +60,9 @@ export default function Signup() {
   return (
     <main className="auth-shell">
       <div className="auth-card">
-        <a href="/" className="brand-mini">FORD <span>EXCURSION</span> FOR SALE.COM</a>
+        <Link href="/" className="brand-logo" aria-label="FordMustangForSale.com"><img src="/images/wordmark.svg" alt="" width={420} height={78} /></Link>
         <h1>CREATE <span className="lime">ACCOUNT</span></h1>
-        <p>Start listing your Excursion for $29/month.</p>
+        <p>Confirm your email, then list a Mustang. The monthly price is shown before checkout.</p>
         <form onSubmit={submit} className="stack">
           <label>Name<input className="input" value={name} onChange={(e) => setName(e.target.value)} required /></label>
           <label>Email<input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>

@@ -3,9 +3,10 @@ import { isObviousTestListing } from '@/lib/featured-listings';
 export type SoldListing = {
   id: string;
   year: number;
+  year_half?: boolean | null;
   trim: string;
+  body_style?: string | null;
   engine: string | null;
-  drivetrain: string | null;
   mileage: number;
   city: string;
   state: string;
@@ -21,7 +22,7 @@ export async function getSoldListings(limit = 24): Promise<{ listings: SoldListi
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!base || !key) return { listings: [], error: true };
   const params = new URLSearchParams({
-    select: 'id,year,trim,engine,drivetrain,mileage,city,state,sold_price,sold_at,description,asking_price,listing_photos(storage_path,sort_order)',
+    select: 'id,year,year_half,trim,body_style,engine,mileage,city,state,sold_price,sold_at,description,asking_price,listing_photos(storage_path,sort_order)',
     status: 'eq.sold',
     order: 'sold_at.desc.nullslast',
     limit: String(limit),

@@ -87,7 +87,7 @@ export default function Photos() {
       <Header />
       <main className="container">
         <div className="pagehead">
-          <h1>LIST YOUR EXCURSION — <span className="lime">PHOTOS</span></h1>
+          <h1>LIST YOUR MUSTANG — <span className="lime">PHOTOS</span></h1>
           <p>Add clear photos of the exterior, interior, engine bay, tires, and modifications.</p>
         </div>
         <SellProgress current={2} />

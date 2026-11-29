@@ -2,7 +2,10 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return NextResponse.next();
+  }
+  const response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -15,13 +18,21 @@ export async function middleware(request: NextRequest) {
   );
   const { data: { user } } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
-  const protectedPath = path.startsWith('/dashboard') || path.startsWith('/sell');
+  const protectedPath = path.startsWith('/dashboard') || path.startsWith('/sell/');
 
   if (protectedPath && !user) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     url.search = '';
     url.searchParams.set('next', `${path}${request.nextUrl.search}`);
+    return redirectKeepingCookies(response, url);
+  }
+
+  if (user && path.startsWith('/sell/') && !user.email_confirmed_at) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/sell';
+    url.search = '';
+    url.searchParams.set('verify', 'email');
     return redirectKeepingCookies(response, url);
   }
 

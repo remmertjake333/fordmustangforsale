@@ -1,6 +1,13 @@
--- OPTIONAL LOCAL/DEMO DATA ONLY. Do not run this in production.
--- Replace seller_id with an existing profile UUID if you want to test the marketplace UI.
--- Photos are optional; the UI falls back to its placeholder image.
--- Example:
--- insert into public.listings (seller_id,status,year,trim,engine,drivetrain,transmission,mileage,exterior_color,interior_color,asking_price,city,state,title_status,description,is_featured,published_at)
--- values ('YOUR_PROFILE_UUID','active',2005,'Limited','6.0L Power Stroke Diesel','4WD','Automatic',142000,'Black','Tan Leather',29500,'Grand Prairie','TX','Clean','Demo listing — replace with real seller-provided details before launch.',true,now());
+-- Optional placeholder rows for a new FordMustangForSale.com project.
+-- Replace YOUR_PROFILE_UUID with a real profiles.id after you create an admin user.
+-- Do not present these as real cars.
+
+-- insert into public.listings (
+--   seller_id, status, year, year_half, generation, trim, body_style, engine, transmission,
+--   mileage, exterior_color, interior_color, asking_price, city, state, title_status,
+--   description, is_featured, published_at
+-- ) values (
+--   'YOUR_PROFILE_UUID', 'active', 2018, false, 's550', 'GT', 'Fastback', '5.0L V8', 'Manual',
+--   42800, 'Red', 'Black', 32900, 'Austin', 'TX', 'Clean',
+--   'PLACEHOLDER LISTING — replace before launch. Not a real car.', true, now()
+-- );

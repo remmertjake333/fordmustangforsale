@@ -1,6 +1,10 @@
 import type { MetadataRoute } from 'next';
+import { siteUrl } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://fordexcursionforsale.com';
-  return { rules: { userAgent: '*', allow: '/', disallow: ['/dashboard', '/admin', '/api/'] }, sitemap: `${base}/sitemap.xml` };
+  const base = siteUrl();
+  return {
+    rules: { userAgent: '*', allow: '/', disallow: ['/dashboard', '/admin', '/api/', '/listing/sample'] },
+    sitemap: `${base}/sitemap.xml`,
+  };
 }

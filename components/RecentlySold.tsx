@@ -1,5 +1,5 @@
 import ListingCard from '@/components/ListingCard';
-import { formatUsd, listingPhotoUrl, listingTitle, sortedPhotoPaths } from '@/lib/listing-display';
+import { formatUsd, listingPhotoUrl, listingTitle, sortedPhotoPaths, PLACEHOLDER_PHOTO } from '@/lib/listing-display';
 import { formatSoldOn } from '@/lib/sale-price';
 import { getSoldListings } from '@/lib/sold-listings';
 
@@ -22,7 +22,7 @@ export default async function RecentlySold({ limit = 4 }: { limit?: number }) {
             detail={listing.sold_at ? `Sold ${formatSoldOn(listing.sold_at)}` : 'Sold'}
             location={[listing.city, listing.state].filter(Boolean).join(', ')}
             price={formatUsd(listing.sold_price)}
-            image={listingPhotoUrl(sortedPhotoPaths(listing.listing_photos)[0]) || '/excursion-placeholder.svg'}
+            image={listingPhotoUrl(sortedPhotoPaths(listing.listing_photos)[0]) || PLACEHOLDER_PHOTO}
           />
         ))}
       </div>

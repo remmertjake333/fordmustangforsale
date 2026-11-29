@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Header from '@/components/Header';
 import SellProgress from '@/components/SellProgress';
+import { listingPriceLabel } from '@/lib/pricing';
 
 export default function Payment() {
   const [id, setId] = useState('');
@@ -39,7 +40,7 @@ export default function Payment() {
       <main className="container">
         <div className="pagehead">
           <h1>SECURE <span className="lime">CHECKOUT</span></h1>
-          <p>Almost there. Complete the $29/month subscription to publish your Excursion.</p>
+          <p>Almost there. Complete the {listingPriceLabel()}/month subscription to publish this Mustang.</p>
         </div>
         <SellProgress current={4} />
         {cancelled && (
@@ -50,21 +51,21 @@ export default function Payment() {
         <section className="panel checkout-panel">
           <div>
             <h2>YOUR LISTING PLAN</h2>
-            <div className="price">$29 <small>/MONTH</small></div>
+            <div className="price">{listingPriceLabel()} <small>/MONTH</small></div>
             <ul>
               <li>Unlimited listing photos</li>
               <li>Detailed vehicle information</li>
-              <li>Exposure to Excursion buyers</li>
+              <li>A public seller profile with listing history</li>
               <li>Cancel anytime</li>
             </ul>
           </div>
           <div>
             <h2>ORDER <span className="lime">SUMMARY</span></h2>
-            <div className="order-line"><span>Monthly listing subscription</span><strong>$29.00</strong></div>
-            <div className="order-total"><span>Today&apos;s total</span><strong>$29.00</strong></div>
+            <div className="order-line"><span>Monthly listing subscription</span><strong>{listingPriceLabel()}</strong></div>
+            <div className="order-total"><span>Today&apos;s total</span><strong>{listingPriceLabel()}</strong></div>
             <p className="muted">You will be redirected to Stripe&apos;s secure checkout. Your listing becomes active after Stripe confirms payment. You do not need to enter the vehicle again.</p>
             {error && <div className="error">{error}</div>}
-            <button className="btn primary" onClick={checkout} disabled={busy || !id}>{busy ? 'OPENING SECURE CHECKOUT…' : 'PAY $29.00 & GO LIVE'}</button>
+            <button className="btn primary" onClick={checkout} disabled={busy || !id}>{busy ? 'OPENING SECURE CHECKOUT…' : `PAY ${listingPriceLabel()} & GO LIVE`}</button>
           </div>
         </section>
       </main>

@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import { safeInternalPath } from '@/lib/navigation';
 
@@ -38,9 +39,9 @@ export default function Login() {
   return (
     <main className="auth-shell">
       <div className="auth-card">
-        <a href="/" className="brand-mini">FORD <span>EXCURSION</span> FOR SALE.COM</a>
+        <Link href="/" className="brand-logo" aria-label="FordMustangForSale.com"><img src="/images/wordmark.svg" alt="" width={420} height={78} /></Link>
         <h1>WELCOME <span className="lime">BACK</span></h1>
-        <p>Log in to manage your Excursion listings.</p>
+        <p>Log in to manage your Mustang listings.</p>
         <form onSubmit={submit} className="stack">
           <label>Email<input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
           <label>Password<input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>

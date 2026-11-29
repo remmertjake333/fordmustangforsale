@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
 import Stripe from 'stripe';
+import { chargedAmountCents } from '@/lib/pricing';
 
 import crypto from 'node:crypto';
 
@@ -25,7 +26,26 @@ export async function POST(request: Request) {
   const raw = await request.text();
   const signature = request.headers.get('stripe-signature');
   if (!signature || !verifyStripeSignature(raw, signature, secret)) return NextResponse.json({ error: 'Invalid Stripe signature' }, { status: 400 });
-  let event: any;
+  let event: {
+    id: string;
+    type: string;
+    data: {
+      object: {
+        id?: string;
+        customer?: string | null;
+        subscription?: string | null;
+        currency?: string | null;
+        amount_total?: number | null;
+        invoice?: string | null;
+        metadata?: { listing_id?: string; seller_id?: string } | null;
+        payment_intent?: string | null;
+        status?: string;
+        cancel_at_period_end?: boolean;
+        cancel_at?: number | null;
+        items?: { data?: { current_period_end?: number }[] };
+      };
+    };
+  };
   try { event = JSON.parse(raw); } catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }); }
 
   const admin = createClient(url, serviceKey);
@@ -42,7 +62,11 @@ const stripeSubscriptionResponse = session.subscription
   ? await stripe.subscriptions.retrieve(session.subscription)
   : null;
 
-const stripeSubscription = stripeSubscriptionResponse as any;
+const stripeSubscription = stripeSubscriptionResponse as {
+  status?: string;
+  cancel_at_period_end?: boolean;
+  items?: { data?: { current_period_end?: number }[] };
+} | null;
 const subscriptionData = stripeSubscription;
   const listingId = session.metadata?.listing_id;
   const sellerId = session.metadata?.seller_id;
@@ -88,7 +112,7 @@ current_period_end: subscriptionData?.items?.data?.[0]?.current_period_end
   ? new Date(subscriptionData.items.data[0].current_period_end * 1000).toISOString()
   : null,
 cancel_at_period_end: stripeSubscription?.cancel_at_period_end ?? false,
-price_cents: 2900,
+price_cents: chargedAmountCents(session.amount_total),
         },
         { onConflict: 'stripe_subscription_id' }
       );
@@ -111,7 +135,7 @@ if (invoiceId) {
         listing_id: listingId,
         seller_id: sellerId,
         stripe_payment_id: invoiceId,
-        amount_cents: 2900,
+        amount_cents: chargedAmountCents(session.amount_total),
         currency: session.currency ?? 'usd',
         status: 'paid',
       },

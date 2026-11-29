@@ -1,13 +1,19 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import Footer from '@/components/Footer';
+import { SITE_NAME, siteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://fordexcursionforsale.com'),
-  title: { default: 'Ford Excursion For Sale | FordExcursionForSale.com', template: '%s | FordExcursionForSale.com' },
-  description: 'The marketplace built exclusively for Ford Excursions. Buy and sell Ford Excursions nationwide.',
+  metadataBase: new URL(siteUrl()),
+  title: { default: `Ford Mustang For Sale | ${SITE_NAME}`, template: `%s | ${SITE_NAME}` },
+  description: 'A Mustang marketplace with email-confirmed sellers, public listing history, and a report queue. Shop and sell Mustangs from 1964½ to today.',
   alternates: { canonical: '/' },
-  openGraph: { title: 'Ford Excursion For Sale', description: 'Buy and sell Ford Excursions nationwide.', type: 'website', siteName: 'FordExcursionForSale.com' },
+  openGraph: {
+    title: 'Ford Mustang For Sale',
+    description: 'Buy and sell Mustangs with a seller profile and a way to report a listing.',
+    type: 'website',
+    siteName: SITE_NAME,
+  },
   robots: { index: true, follow: true },
 };
 

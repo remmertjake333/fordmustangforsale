@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="placeholderTitle">
+  <title id="placeholderTitle">Placeholder photo — replace before launch</title>
+  <rect width="800" height="500" fill="#1c1f26"/>
+  <rect x="36" y="36" width="728" height="428" fill="none" stroke="#e4b15a" stroke-width="2" stroke-dasharray="10 8"/>
+  <text x="400" y="230" text-anchor="middle" fill="#f6f3ec" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">PLACEHOLDER PHOTO</text>
+  <text x="400" y="270" text-anchor="middle" fill="#b3aea4" font-family="Arial, Helvetica, sans-serif" font-size="16">Replace before launch. No vehicle image.</text>
+</svg>
