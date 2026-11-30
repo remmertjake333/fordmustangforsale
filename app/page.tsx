@@ -1,3 +1,4 @@
+import GuidePromo from '@/components/GuidePromo';
 import Header from '@/components/Header';
 import FeaturedListings from '@/components/FeaturedListings';
 import RecentlySold from '@/components/RecentlySold';
@@ -38,6 +39,7 @@ export default function Home() {
             <FeaturedListings />
           </section>
           <RecentlySold />
+          <GuidePromo />
           <section className="section">
             <div className="features">
               {[

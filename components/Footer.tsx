@@ -15,6 +15,7 @@ export default function Footer() {
           <Link href="/browse">Find Mustangs</Link>
           <Link href="/sell">Sell your Mustang</Link>
           <Link href="/blog">Blog</Link>
+          <Link href="/guide">Buyer&apos;s Guide</Link>
           <Link href="/terms">Terms of Service</Link>
           <Link href="/privacy">Privacy Policy</Link>
           <Link href="/refund">Refund & Cancellation</Link>

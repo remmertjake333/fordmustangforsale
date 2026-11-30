@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import GuidePromo from '@/components/GuidePromo';
 import Header from '@/components/Header';
 import { formatPostDate, getPost, getPosts } from '@/lib/blog';
 import { SITE_NAME } from '@/lib/site';
@@ -44,6 +45,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         </div>
         {post.image && <img className="post-hero" src={post.image} alt={post.title} />}
         <article className="panel contentpanel prose" dangerouslySetInnerHTML={{ __html: post.html }} />
+        <GuidePromo />
       </main>
     </>
   );
