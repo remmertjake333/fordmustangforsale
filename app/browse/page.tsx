@@ -2,7 +2,6 @@ import Header from '@/components/Header';
 import ListingCard from '@/components/ListingCard';
 import SearchForm from '@/components/SearchForm';
 import { formatUsd, listingPhotoUrl, listingTitle, sortedPhotoPaths, PLACEHOLDER_PHOTO } from '@/lib/listing-display';
-import { filterSamples } from '@/lib/sample-listings';
 import { supabaseConfigured } from '@/lib/site';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { parseYearValue } from '@/lib/vehicle';
@@ -11,14 +10,13 @@ const LISTING_COLUMNS = 'id,year,year_half,generation,trim,body_style,engine,tra
 
 export default async function Browse({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const params = await searchParams;
-  const placeholders = !supabaseConfigured();
   let listings: Array<Record<string, unknown>> = [];
   let error = false;
   let count = 0;
 
-  if (placeholders) {
-    listings = filterSamples(params);
-    count = listings.length;
+  if (!supabaseConfigured()) {
+    listings = [];
+    count = 0;
   } else {
     const supabase = await createSupabaseServerClient();
     let query = supabase.from('listings').select(LISTING_COLUMNS, { count: 'exact' }).eq('status', 'active').order('is_featured', { ascending: false }).order('published_at', { ascending: false });
@@ -53,21 +51,20 @@ export default async function Browse({ searchParams }: { searchParams: Promise<R
         <section className="section">
           <div className="sectionbar">
             <h2>{count} <span className="lime">{count === 1 ? 'MUSTANG' : 'MUSTANGS'}</span></h2>
-            <span className="muted">{placeholders ? 'Placeholder results' : 'Active listings'}</span>
+            <span className="muted">Active listings</span>
           </div>
-          {placeholders && <p className="placeholder-banner">These cards are placeholders for layout. They are not real cars for sale.</p>}
           {error && <div className="error">Unable to load listings. Check the Supabase configuration.</div>}
           {!error && !listings.length && (
             <div className="panel empty">
-              <h2>No Mustangs found</h2>
-              <p>Try a wider search, or check back when a new listing is published.</p>
+              <h2>Be the first to list your Mustang</h2>
+              <p>No cars match this search yet. List yours, or clear the filters and check again.</p>
               <a className="btn primary" href="/sell">SELL YOUR MUSTANG</a>
             </div>
           )}
           <div className="cards">
             {listings.map((listing) => {
               const photos = listing.listing_photos as { storage_path: string; sort_order: number }[] | undefined;
-              const image = placeholders ? PLACEHOLDER_PHOTO : (listingPhotoUrl(sortedPhotoPaths(photos)[0]) || PLACEHOLDER_PHOTO);
+              const image = listingPhotoUrl(sortedPhotoPaths(photos)[0]) || PLACEHOLDER_PHOTO;
               return (
                 <ListingCard
                   key={String(listing.id)}
@@ -80,7 +77,6 @@ export default async function Browse({ searchParams }: { searchParams: Promise<R
                   price={formatUsd(listing.asking_price as number)}
                   image={image}
                   featured={Boolean(listing.is_featured)}
-                  placeholder={placeholders}
                 />
               );
             })}

@@ -13,7 +13,9 @@ export const metadata: Metadata = {
     description: 'Buy and sell Mustangs with a seller profile and a way to report a listing.',
     type: 'website',
     siteName: SITE_NAME,
+    images: [{ url: '/images/og-mustang.webp', width: 1200, height: 630, alt: 'A white Mustang coupe in profile' }],
   },
+  twitter: { card: 'summary_large_image', images: ['/images/og-mustang.webp'] },
   robots: { index: true, follow: true },
 };
 

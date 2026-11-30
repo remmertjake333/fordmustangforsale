@@ -70,4 +70,4 @@ export function formatMemberSince(value: string | null | undefined) {
   return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
-export const PLACEHOLDER_PHOTO = '/images/placeholder-listing.svg';
+export const PLACEHOLDER_PHOTO = '/images/no-photo.svg';

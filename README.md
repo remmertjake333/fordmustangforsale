@@ -14,6 +14,6 @@ npm run build
 npm run dev
 ```
 
-Without Supabase environment variables, the home page, search, and `/listing/sample` render labeled placeholder cars so the layout can be reviewed. Those cars are not for sale.
+Without Supabase environment variables, the home and search pages show an empty state instead of sample cars. A listing with no uploaded photo uses `public/images/no-photo.svg`.
 
-The blog is markdown files in `content/blog`. Drafts are marked DRAFT and are omitted from the sitemap and `/blog/rss.xml`.
+The blog is markdown files in `content/blog`. Published posts are in the sitemap and `/blog/rss.xml`. A post with `draft: true` stays off both.

@@ -20,6 +20,7 @@ export type BlogPost = {
   description: string;
   date: string;
   draft: boolean;
+  image?: string;
   html: string;
 };
 
@@ -119,6 +120,7 @@ function readPost(file: string): BlogPost | null {
     description: meta.description,
     date: meta.date,
     draft: meta.draft === 'true',
+    image: meta.image || undefined,
     html: renderMarkdown(body.trim()),
   };
 }

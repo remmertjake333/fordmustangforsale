@@ -10,6 +10,7 @@ export function GET() {
       <guid>${base}/blog/${post.slug}</guid>
       <pubDate>${new Date(`${post.date}T00:00:00Z`).toUTCString()}</pubDate>
       <description>${escapeXml(post.description)}</description>
+      ${post.image ? `<enclosure url="${base}${post.image}" type="image/webp" />` : ''}
     </item>`).join('');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">

@@ -25,6 +25,14 @@ export default function Home() {
         </section>
         <div className="container">
           <SearchForm params={{}} />
+          <section className="section road-photos" aria-label="Mustang photos">
+            <h2>ON THE <span className="lime">ROAD</span></h2>
+            <div className="cards">
+              <img src="/images/modern-gt500.webp" alt="White Mustang coupe in profile" />
+              <img src="/images/classic-convertible.webp" alt="Red 1960s Mustang convertible" />
+              <img src="/images/modern-white-coupe.webp" alt="White Mustang coupe in a parking structure" />
+            </div>
+          </section>
           <section className="section">
             <h2>FEATURED <span className="lime">MUSTANGS</span></h2>
             <FeaturedListings />

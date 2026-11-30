@@ -77,8 +77,8 @@ The webhook records the amount Stripe actually charged. It does not create Produ
 
 ## 7. Before you advertise
 
-1. Replace `public/images/hero-placeholder.svg` and rely on real seller photos. The shipped images are labeled placeholders and contain no Ford oval or horse emblem.
-2. Publish the two blog posts by setting `draft: false` in their frontmatter when the copy is final. Drafts stay visible on `/blog` and are excluded from the sitemap and RSS.
+1. Seller listing photos still come from uploads. The hero, blog, and social images in `public/images` are credited in `public/images/CREDITS.md`.
+2. The two starter posts are published (`draft: false`) and are included in the sitemap and `/blog/rss.xml`. Set `draft: true` on a post to hide it from both.
 3. Read Terms, Privacy, and Refund with counsel. The footer disclaimer must stay: "Not affiliated with or endorsed by Ford Motor Company. Ford and Mustang are trademarks of Ford Motor Company."
 4. Run through one listing with a new email-confirmed seller, a Stripe test payment, a buyer inquiry, a listing report in `/admin`, and the verified toggle.
 

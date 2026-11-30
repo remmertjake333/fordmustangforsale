@@ -1,13 +1,14 @@
 ---
 title: Questions to ask before you buy a used Mustang
-description: DRAFT. A short checklist for shoppers who are leaving unmoderated group posts behind.
+description: A short checklist for shoppers who are leaving unmoderated group posts behind.
 date: 2026-11-29
-draft: true
+draft: false
+image: /images/modern-mach1.webp
 ---
 
 # Questions to ask before you buy a used Mustang
 
-**DRAFT.** Use this as a conversation starter with a seller. It is not legal, mechanical, or title advice.
+Use this as a conversation starter with a seller. It is not legal, mechanical, or title advice.
 
 Group posts disappear, and nobody is accountable for them. A listing on this site stays attached to a seller profile. You can see when the member joined and what else they have listed. That does not prove the car is good. It does give you a person and a record to check.
 
