@@ -139,6 +139,11 @@ select.input, input.input, textarea.input { color-scheme: dark; }
 .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .pill { border: 1px solid var(--accent); color: var(--accent); font-size: 12px; font-weight: 800; padding: 4px 8px; }
 .draft-flag { display: inline-block; background: #3b2a12; color: var(--accent); font-weight: 800; letter-spacing: .08em; padding: 6px 10px; }
+.guide-promo { padding: 24px; margin: 8px 0 28px; display: grid; gap: 12px; }
+.guide-promo h2, .guide-promo p { margin: 0; }
+.guide-promo .btn { justify-self: start; max-width: 100%; text-align: center; }
+.guide-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 22px; }
+.guide-buy .btn { text-align: center; }
 .road-photos img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; display: block; }
 .post-hero, .post-thumb { width: 100%; height: auto; display: block; border-radius: 8px; object-fit: cover; }
 .post-hero { max-height: 520px; margin-bottom: 8px; }

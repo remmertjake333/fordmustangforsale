@@ -47,6 +47,7 @@ export default function Header() {
           <Link href="/sold">SOLD</Link>
           <Link href="/sell">SELL</Link>
           <Link href="/blog">BLOG</Link>
+          <Link href="/guide">BUYER&apos;S GUIDE</Link>
           <Link href="/services">SERVICES</Link>
           <Link href="/about">ABOUT</Link>
           <Link href="/contact">CONTACT</Link>
