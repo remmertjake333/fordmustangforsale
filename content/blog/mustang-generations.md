@@ -1,13 +1,14 @@
 ---
 title: A short buyer's introduction to Mustang generations
-description: DRAFT. How the eight Mustang generations are grouped on this site, from 1964½ through the current cars.
+description: How the eight Mustang generations are grouped on this site, from 1964½ through the current cars.
 date: 2026-11-29
-draft: true
+draft: false
+image: /images/classic-convertible.webp
 ---
 
 # A short buyer's introduction to Mustang generations
 
-**DRAFT.** This note is a starting point for shoppers, not a factory guide and not a buying recommendation.
+This note is a starting point for shoppers, not a factory guide and not a buying recommendation.
 
 Mustang production is usually talked about in generations. This marketplace stores that generation on every listing so you can filter instead of guessing from a model year.
 

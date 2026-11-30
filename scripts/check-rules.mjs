@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getPosts, renderMarkdown } from '../lib/blog.ts';
+import { getPosts, getPublishedPosts, renderMarkdown } from '../lib/blog.ts';
 import { isObviousTestListing } from '../lib/featured-listings.ts';
 import { listingDocumentTitle, listingMetaDescription, listingTitle } from '../lib/listing-display.ts';
 import { authCallbackUrl, safeInternalPath } from '../lib/navigation.ts';
@@ -91,7 +91,9 @@ assert.equal(isObviousTestListing({ asking_price: 10000, description: null }), f
 
 const posts = getPosts();
 assert.equal(posts.length, 2);
-assert.ok(posts.every((post) => post.draft));
+assert.ok(posts.every((post) => !post.draft));
+assert.equal(getPublishedPosts().length, 2);
+assert.ok(posts.every((post) => post.image && post.image.startsWith('/images/')));
 assert.match(renderMarkdown('Hello **DRAFT**'), /<strong>DRAFT<\/strong>/);
 assert.match(renderMarkdown('<script>alert(1)</script>'), /&lt;script&gt;/);
 

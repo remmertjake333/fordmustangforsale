@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: post.description,
       type: 'article',
       url: `/blog/${post.slug}`,
+      images: post.image ? [{ url: post.image, alt: post.title }] : undefined,
     },
   };
 }
@@ -41,6 +42,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           <h1>{post.title}</h1>
           <p className="muted">{formatPostDate(post.date)} · {SITE_NAME}</p>
         </div>
+        {post.image && <img className="post-hero" src={post.image} alt={post.title} />}
         <article className="panel contentpanel prose" dangerouslySetInnerHTML={{ __html: post.html }} />
       </main>
     </>

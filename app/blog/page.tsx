@@ -20,12 +20,14 @@ export default function BlogIndex() {
       <main className="container legal">
         <div className="pagehead">
           <h1>MUSTANG <span className="lime">NOTES</span></h1>
-          <p>Short writing for shoppers and sellers. Drafts stay on this page until they are marked ready.</p>
+          <p>Short writing for shoppers and sellers.</p>
+          <img className="post-hero" src="/images/modern-sunset.webp" alt="Mustang door and mirror in evening light" />
           <p><a className="textlink" href="/blog/rss.xml">RSS feed</a></p>
         </div>
         <div className="stack">
           {posts.map((post) => (
             <article className="panel contentpanel" key={post.slug}>
+              {post.image && <img className="post-thumb" src={post.image} alt="" />}
               <p className="muted">{formatPostDate(post.date)}{post.draft ? ' · DRAFT' : ''}</p>
               <h2><a href={`/blog/${post.slug}`}>{post.title}</a></h2>
               <p>{post.description}</p>
