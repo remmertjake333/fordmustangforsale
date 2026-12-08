@@ -63,7 +63,7 @@ export default function Payment() {
             <h2>ORDER <span className="lime">SUMMARY</span></h2>
             <div className="order-line"><span>Monthly listing subscription</span><strong>{listingPriceLabel()}</strong></div>
             <div className="order-total"><span>Today&apos;s total</span><strong>{listingPriceLabel()}</strong></div>
-            <p className="muted">You will be redirected to Stripe&apos;s secure checkout. Your listing becomes active after Stripe confirms payment. You do not need to enter the vehicle again.</p>
+            <p className="muted">You will be redirected to Stripe&apos;s secure checkout, where you can enter a promotion code. Your listing becomes active after Stripe confirms checkout. You do not need to enter the vehicle again.</p>
             {error && <div className="error">{error}</div>}
             <button className="btn primary" onClick={checkout} disabled={busy || !id}>{busy ? 'OPENING SECURE CHECKOUT…' : `PAY ${listingPriceLabel()} & GO LIVE`}</button>
           </div>

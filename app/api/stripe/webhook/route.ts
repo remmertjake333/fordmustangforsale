@@ -7,6 +7,14 @@ import { chargedAmountCents } from '@/lib/pricing';
 
 import crypto from 'node:crypto';
 
+function stripeId(value: unknown) {
+  if (typeof value === 'string' && value.length > 0) return value;
+  if (!value || typeof value !== 'object' || !('id' in value)) return null;
+  const id = (value as { id?: unknown }).id;
+  if (typeof id === 'string' && id.length > 0) return id;
+  return null;
+}
+
 function verifyStripeSignature(payload: string, signature: string, secret: string) {
   const parts = signature.split(',');
   const timestamp = parts.find(p => p.startsWith('t='))?.slice(2);
@@ -36,9 +44,19 @@ export async function POST(request: Request) {
         subscription?: string | null;
         currency?: string | null;
         amount_total?: number | null;
+        amount_paid?: number | null;
         invoice?: string | null;
         metadata?: { listing_id?: string; seller_id?: string } | null;
+        payment_status?: string | null;
         payment_intent?: string | null;
+        parent?: {
+          subscription_details?: {
+            subscription?: unknown;
+            metadata?: { listing_id?: string; seller_id?: string } | null;
+          } | null;
+        } | null;
+        subscription_details?: { metadata?: { listing_id?: string; seller_id?: string } | null } | null;
+        lines?: { data?: { metadata?: { listing_id?: string; seller_id?: string } | null }[] };
         status?: string;
         cancel_at_period_end?: boolean;
         cancel_at?: number | null;
@@ -78,8 +96,12 @@ const subscriptionData = stripeSubscription;
     customer: session.customer,
     subscription: session.subscription,
     paymentIntent: session.payment_intent,
+    paymentStatus: session.payment_status,
+    amountTotal: session.amount_total,
   });
 
+  // Do not require payment_status === 'paid'. A 100%-off promotion code completes
+  // checkout with payment_status no_payment_required and amount_total 0, and still activates.
   if (listingId && sellerId) {
     const { error: listingError } = await admin
       .from('listings')
@@ -214,6 +236,48 @@ if (event.type === 'customer.subscription.updated' || event.type === 'customer.s
   }
 
 }
+
+  if (event.type === 'invoice.paid') {
+    const invoice = event.data.object;
+    const subscriptionId = stripeId(invoice.subscription) ?? stripeId(invoice.parent?.subscription_details?.subscription);
+    const metadata = invoice.parent?.subscription_details?.metadata
+      ?? invoice.subscription_details?.metadata
+      ?? invoice.lines?.data?.find((line) => line.metadata?.listing_id)?.metadata;
+    if (subscriptionId && invoice.id && typeof invoice.amount_paid === 'number') {
+      const { data: row } = await admin
+        .from('subscriptions')
+        .select('listing_id,seller_id')
+        .eq('stripe_subscription_id', subscriptionId)
+        .maybeSingle();
+      const listingId = row?.listing_id ?? metadata?.listing_id;
+      const sellerId = row?.seller_id ?? metadata?.seller_id;
+      const amount = chargedAmountCents(invoice.amount_paid);
+      if (row) {
+        const { error: priceError } = await admin
+          .from('subscriptions')
+          .update({ price_cents: amount })
+          .eq('stripe_subscription_id', subscriptionId);
+        if (priceError) {
+          console.error('INVOICE PRICE UPDATE ERROR:', priceError);
+          return NextResponse.json({ error: 'Could not record invoice amount' }, { status: 500 });
+        }
+      }
+      if (listingId && sellerId) {
+        const { error: paymentError } = await admin.from('listing_payments').upsert({
+          listing_id: listingId,
+          seller_id: sellerId,
+          stripe_payment_id: invoice.id,
+          amount_cents: amount,
+          currency: invoice.currency ?? 'usd',
+          status: 'paid',
+        }, { onConflict: 'stripe_payment_id' });
+        if (paymentError) {
+          console.error('INVOICE PAYMENT ERROR:', paymentError);
+          return NextResponse.json({ error: 'Could not record invoice payment' }, { status: 500 });
+        }
+      }
+    }
+  }
 
   if (event.type === 'invoice.payment_failed') {
     const invoice = event.data.object;

@@ -4,6 +4,7 @@ import { isObviousTestListing } from '../lib/featured-listings.ts';
 import { listingDocumentTitle, listingMetaDescription, listingTitle } from '../lib/listing-display.ts';
 import { authCallbackUrl, safeInternalPath } from '../lib/navigation.ts';
 import { parseServiceRequest } from '../lib/service-requests.ts';
+import { chargedAmountCents, DEFAULT_LISTING_PRICE_CENTS } from '../lib/pricing.ts';
 import { parseSalePrice } from '../lib/sale-price.ts';
 import {
   canonicalState,
@@ -121,4 +122,16 @@ assert.equal(parseSalePrice('$24,500.50'), 24500.5);
 assert.equal(parseSalePrice('0'), null);
 assert.equal(parseSalePrice('-5'), null);
 assert.equal(parseSalePrice('nope'), null);
+
+assert.equal(chargedAmountCents(0), 0);
+assert.equal(chargedAmountCents('0'), 0);
+assert.equal(chargedAmountCents(2900), 2900);
+assert.equal(chargedAmountCents('2900'), 2900);
+assert.equal(chargedAmountCents(29.4), 29);
+assert.equal(chargedAmountCents(null), DEFAULT_LISTING_PRICE_CENTS);
+assert.equal(chargedAmountCents(undefined), DEFAULT_LISTING_PRICE_CENTS);
+assert.equal(chargedAmountCents(''), DEFAULT_LISTING_PRICE_CENTS);
+assert.equal(chargedAmountCents('  '), DEFAULT_LISTING_PRICE_CENTS);
+assert.equal(chargedAmountCents(Number.NaN), DEFAULT_LISTING_PRICE_CENTS);
+assert.equal(chargedAmountCents(-1), DEFAULT_LISTING_PRICE_CENTS);
 console.log('display and vehicle rules ok');
