@@ -19,6 +19,7 @@ export async function POST(request: Request) {
   const site = configuredSiteUrl();
   const params = new URLSearchParams();
   params.set('mode', 'subscription');
+  params.set('allow_promotion_codes', 'true');
   params.set('line_items[0][price]', process.env.STRIPE_PRICE_ID);
   params.set('line_items[0][quantity]', '1');
   params.set('success_url', `${site}/sell/success?listing_id=${listingId}`);

@@ -15,8 +15,16 @@ export function listingPriceLabel() {
   return listingPriceDollars().toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 }
 
+/**
+ * Cents Stripe actually collected.
+ * Zero is a real charge (a 100%-off invoice). Missing or invalid amounts fall back to the list price.
+ */
 export function chargedAmountCents(amount: unknown) {
-  const value = Number(amount);
-  if (Number.isFinite(value) && value > 0) return Math.round(value);
+  let value: unknown = amount;
+  if (typeof value === 'string') {
+    if (value.trim() === '') return listingPriceCents();
+    value = Number(value);
+  }
+  if (typeof value === 'number' && Number.isFinite(value) && value >= 0) return Math.round(value);
   return listingPriceCents();
 }

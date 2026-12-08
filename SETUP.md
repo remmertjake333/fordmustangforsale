@@ -46,12 +46,12 @@ Phone verification is an admin badge, not an SMS integration. There is no Twilio
 3. Set `STRIPE_SECRET_KEY` to the secret key for the same mode (test key while testing, live key at launch).
 4. Developers → Webhooks → Add endpoint:
    - URL: `https://www.fordmustangforsale.com/api/stripe/webhook`
-   - Events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`
+   - Events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`
 5. Copy that endpoint's signing secret into `STRIPE_WEBHOOK_SECRET`.
 6. Settings → Billing → Customer portal: enable it, and allow customers to cancel and update their payment method. Test mode and live mode each have their own portal settings.
 7. Optional: `NEXT_PUBLIC_LISTING_PRICE_CENTS=2900` only changes the price **shown** on the site. The amount Stripe charges is the Price you created.
 
-The webhook records the amount Stripe actually charged. It does not create Products or Prices.
+The webhook records the amount Stripe actually charged, including a $0 first invoice from a 100%-off promotion code. Renewal invoices (`invoice.paid`) record the amount collected on that invoice. It does not create Products, Prices, or promotion codes. Create the dealer code (for example `FIRSTMONTHFREE`, 100% off, duration once, limited to the listing product) in the Stripe Dashboard.
 
 ## 4. Email (optional, recommended)
 
